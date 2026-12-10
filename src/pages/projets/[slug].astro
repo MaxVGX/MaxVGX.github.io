@@ -1,0 +1,151 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BadgeContexte from '../../components/BadgeContexte.astro';
+import TitreSection from '../../components/TitreSection.astro';
+import Galerie from '../../components/Galerie.astro';
+import VideoYouTube from '../../components/VideoYouTube.astro';
+import Icone from '../../components/Icone.astro';
+import { getProjets, md, youtubeId, formatDate, normTech } from '../../lib/content';
+import { localePath, useTranslations, defaultLang, type Lang } from '../../i18n/utils';
+
+
+export async function getStaticPaths() {
+  const projets = await getProjets(defaultLang);
+  return projets.map((projet, i) => ({
+    params: { slug: projet.slug },
+    props: { projet, precedent: projets[i + 1], suivant: projets[i - 1] },
+  }));
+}
+
+const { projet, precedent, suivant } = Astro.props;
+const { data } = projet;
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+
+// Structure identique pour tous les projets
+const sections = [
+  { id: 'contexte', titre: t('projet.s.contexte'), html: await md(data.section_contexte) },
+  { id: 'objectif', titre: t('projet.s.objectif'), html: await md(data.section_objectif) },
+  { id: 'demarche', titre: t('projet.s.demarche'), html: await md(data.section_demarche) },
+  { id: 'realisation', titre: t('projet.s.realisation'), html: await md(data.section_realisation) },
+  { id: 'resultats', titre: t('projet.s.resultats'), html: await md(data.section_resultats) },
+  { id: 'retenu', titre: t('projet.s.retenu'), html: await md(data.section_retenu) },
+];
+const video = youtubeId(data.video);
+const apercu = await getImage({ src: data.couverture, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+---
+<BaseLayout titre={data.titre} description={data.resume} image={apercu.src} imageAlt={data.couverture_alt} type="article">
+  <article>
+    <header class="entete-projet">
+      <div class="conteneur">
+        <p class="fil"><a href={localePath('/projets/', lang)}><Icone nom="retour" taille={16} /> {t('projet.retour')}</a></p>
+        <h1>{data.titre}</h1>
+        <p class="resume">{data.resume}</p>
+        <dl class="fiche">
+          <div><dt class="etiquette">{t('projet.contexte')}</dt><dd><BadgeContexte contexte={data.contexte} /></dd></div>
+          <div><dt class="etiquette">{t('projet.date')}</dt><dd><time datetime={data.date.toISOString()}>{formatDate(data.date, lang)}</time></dd></div>
+          <div class="fiche__technos">
+            <dt class="etiquette">{t('projet.technologies')}</dt>
+            <dd>
+              <ul class="technos">
+                {data.technologies.map((tech) => (
+                  <li><a class="techno" href={`${localePath('/projets/', lang)}?techno=${encodeURIComponent(normTech(tech))}`}>{tech}</a></li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="conteneur">
+      <div class="couverture">
+        <Image src={data.couverture} alt={data.couverture_alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 72rem) 68rem, 100vw" loading="eager" fetchpriority="high" />
+      </div>
+
+      <div class="corps">
+        <nav class="sommaire" aria-label="Sommaire du projet">
+          <ol>
+            {sections.map((s, i) => (
+              <li><a href={`#${s.id}`}><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span> {s.titre}</a></li>
+            ))}
+            {data.galerie.length > 0 && <li><a href="#galerie"><span aria-hidden="true">+</span> {t('projet.galerie')}</a></li>}
+            {video && <li><a href="#video"><span aria-hidden="true">+</span> {t('projet.video')}</a></li>}
+          </ol>
+        </nav>
+
+        <div class="sections">
+          {sections.map((s, i) => (
+            <section aria-labelledby={s.id} class="bloc">
+              <TitreSection numero={i + 1} id={s.id}>{s.titre}</TitreSection>
+              <div class="prose" set:html={s.html} />
+            </section>
+          ))}
+
+          {data.galerie.length > 0 && (
+            <section aria-labelledby="galerie" class="bloc">
+              <TitreSection id="galerie">{t('projet.galerie')}</TitreSection>
+              <Galerie images={data.galerie} />
+            </section>
+          )}
+
+          {video && (
+            <section aria-labelledby="video" class="bloc">
+              <TitreSection id="video">{t('projet.video')}</TitreSection>
+              <VideoYouTube id={video} titre={data.titre} />
+            </section>
+          )}
+        </div>
+      </div>
+
+      <nav class="voisins" aria-label="Autres projets">
+        {precedent ? (
+          <a href={localePath(`/projets/${precedent.slug}/`, lang)} class="voisin">
+            <span class="etiquette">{t('projet.precedent')}</span>
+            <span>{precedent.data.titre}</span>
+          </a>
+        ) : <span />}
+        {suivant && (
+          <a href={localePath(`/projets/${suivant.slug}/`, lang)} class="voisin voisin--suivant">
+            <span class="etiquette">{t('projet.suivant')}</span>
+            <span>{suivant.data.titre}</span>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .entete-projet { padding-block: var(--e-6) var(--e-5); }
+  .fil { margin-bottom: var(--e-4); font-family: var(--f-tech); font-size: var(--t-sm); }
+  .fil a { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 2.75rem; }
+  .entete-projet h1 { font-size: var(--t-2xl); max-width: 50rem; }
+  .resume { font-size: var(--t-lg); color: var(--c-texte-2); max-width: var(--largeur-texte); }
+  .fiche { display: flex; flex-wrap: wrap; gap: var(--e-4) var(--e-6); margin: var(--e-5) 0 0; padding-top: var(--e-4); border-top: 1px solid var(--c-bordure); }
+  .fiche dd { margin: var(--e-1) 0 0; }
+  .fiche__technos { flex: 1 1 18rem; }
+  .couverture { border: 1px solid var(--c-bordure); border-radius: var(--rayon); overflow: hidden; background: var(--c-surface-2); }
+  .couverture :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .corps { display: grid; gap: var(--e-6); padding-block: var(--e-6); }
+  @media (min-width: 60rem) {
+    .corps { grid-template-columns: 14rem 1fr; gap: var(--e-7); }
+    .sommaire { position: sticky; top: 5.5rem; align-self: start; }
+  }
+  .sommaire ol { list-style: none; padding: var(--e-4); margin: 0; background: var(--c-surface); border: 1px solid var(--c-bordure); border-radius: var(--rayon); }
+  .sommaire li { margin: 0; }
+  .sommaire a { display: flex; gap: var(--e-2); padding-block: var(--e-1); font-size: var(--t-sm); color: var(--c-texte); text-decoration: none; }
+  .sommaire a:hover { color: var(--c-accent); }
+  .sommaire span { font-family: var(--f-tech); color: var(--c-accent); min-width: 1.5rem; }
+  @media (max-width: 59.99rem) {
+    .sommaire ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 var(--e-4); }
+    .sommaire a { min-height: 2.5rem; align-items: center; }
+  }
+  .sections { display: grid; gap: var(--e-6); min-width: 0; }
+  .bloc { padding-top: var(--e-5); border-top: 1px solid var(--c-bordure); }
+  .voisins { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); padding-top: var(--e-5); border-top: 1px solid var(--c-bordure); }
+  .voisin { display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-4); background: var(--c-surface); border: 1px solid var(--c-bordure); border-radius: var(--rayon); color: var(--c-texte); text-decoration: none; }
+  .voisin:hover { border-color: var(--c-accent); }
+  .voisin--suivant { text-align: right; }
+</style>

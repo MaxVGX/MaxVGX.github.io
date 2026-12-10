@@ -1,0 +1,41 @@
+titre: Compétences
+intro: >-
+  Mes compétences sont regroupées par domaine. Quand un projet les met en œuvre, il est indiqué
+  sous la compétence : cliquez pour voir la preuve.
+domaines:
+  - nom: Automates & réseaux
+    description: Programmation d'automates et communication entre équipements.
+    competences:
+      - nom: Siemens TIA Portal
+        detail: Programmation d'automates S7, configuration matérielle, diagnostic.
+        technologies: [Siemens TIA Portal]
+      - nom: PROFINET
+        detail: Configuration et mise en service de réseaux d'équipements.
+        technologies: [PROFINET]
+      - nom: Modbus TCP
+        detail: Échanges de données entre automates, variateurs et supervision.
+        technologies: [Modbus TCP]
+  - nom: Variateurs & robotique
+    description: Pilotage des moteurs et des cellules robotisées.
+    competences:
+      - nom: Variateurs SINAMICS V20
+        detail: Paramétrage et pilotage de variateurs de vitesse.
+        technologies: [SINAMICS V20]
+      - nom: Robotique FANUC (Roboguide)
+        detail: Programmation et simulation de trajectoires robot.
+        technologies: [FANUC Roboguide]
+  - nom: Supervision & IHM
+    description: Interfaces opérateur claires et efficaces.
+    competences:
+      - nom: IHM EasyBuilder Pro
+        detail: Conception d'écrans opérateur sur pupitres tactiles.
+        technologies: [EasyBuilder Pro]
+      - nom: Supervision SCADA
+        detail: Synoptiques, alarmes, historiques et tendances.
+        technologies: [SCADA]
+  - nom: Développement
+    description: Logiciel au service de l'industrie.
+    competences:
+      - nom: C# .NET
+        detail: Développement d'applications de supervision sur mesure.
+        technologies: [C# .NET]

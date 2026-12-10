@@ -1,0 +1,41 @@
+---
+import Icone from './Icone.astro';
+import { useTranslations, type Lang } from '../i18n/utils';
+import { getPage } from '../lib/content';
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+const site = await getPage('site', lang);
+---
+<footer class="pied">
+  <div class="conteneur pied__contenu">
+    <div>
+      <p class="pied__nom">{site.nom}</p>
+      <p class="pied__titre">{site.titre_court}</p>
+    </div>
+    <ul class="pied__liens">
+      <li><a href={`mailto:${site.email}`}><Icone nom="email" /> {site.email}</a></li>
+      <li><a href={site.linkedin} rel="me noopener" target="_blank"><Icone nom="linkedin" /> LinkedIn</a></li>
+      {site.github && <li><a href={site.github} rel="me noopener" target="_blank"><Icone nom="github" /> GitHub</a></li>}
+      <li><a href={site.cv} download><Icone nom="telecharger" /> {t('pied.cv')}</a></li>
+    </ul>
+  </div>
+  {site.pied_de_page && <p class="conteneur pied__note">© {new Date().getFullYear()} {site.nom}. {site.pied_de_page}</p>}
+</footer>
+<style>
+  .pied { border-top: 1px solid var(--c-bordure); background: var(--c-surface); margin-top: var(--e-7); }
+  .pied__contenu {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-5);
+    padding-block: var(--e-6) var(--e-4);
+  }
+  .pied p { margin: 0; }
+  .pied__nom { font-family: var(--f-tech); font-weight: 600; }
+  .pied__titre { color: var(--c-texte-2); font-size: var(--t-sm); }
+  .pied__liens { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-5); list-style: none; padding: 0; margin: 0; }
+  .pied__liens li { margin: 0; }
+  .pied__liens a {
+    display: inline-flex; align-items: center; gap: var(--e-2); min-height: 2.75rem;
+    font-size: var(--t-sm); color: var(--c-texte); text-decoration: none;
+  }
+  .pied__liens a:hover { color: var(--c-accent); }
+  .pied__note { padding-block: 0 var(--e-5); font-size: var(--t-xs); color: var(--c-texte-2); }
+</style>

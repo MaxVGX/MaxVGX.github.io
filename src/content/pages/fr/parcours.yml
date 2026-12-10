@@ -1,0 +1,34 @@
+titre: Parcours
+intro: Ma formation et mes expériences, de la plus récente à la plus ancienne.
+etapes:
+  - type: objectif
+    titre: École d'ingénieur en apprentissage
+    organisation: Automatisme, industrie, robotique
+    periode: Rentrée 2027
+    description: Poursuivre en cycle ingénieur par l'apprentissage, dans la continuité de mon alternance.
+    points: []
+  - type: experience
+    titre: Alternant en automatisme industriel
+    organisation: Syntact Automation
+    periode: À compléter – aujourd'hui
+    description: >-
+      Projets d'automatisme industriel sur des lignes de production de ciment et de poudres.
+    points:
+      - Programmation d'automates Siemens (TIA Portal)
+      - Réseaux PROFINET et Modbus TCP
+      - Mise en service de variateurs
+  - type: experience
+    titre: Stage – Développement d'une supervision
+    organisation: Syntact Automation
+    periode: À compléter
+    description: Développement d'un système de supervision pour une cimenterie, en C# .NET.
+    points: []
+  - type: formation
+    titre: BUT GEII – parcours AII
+    organisation: IUT de Tours
+    lieu: Tours
+    periode: 2024 – 2027
+    description: >-
+      Génie Électrique et Informatique Industrielle, parcours Automatisme et Informatique
+      Industrielle. 3e année en alternance.
+    points: []

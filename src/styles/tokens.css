@@ -1,0 +1,84 @@
+/*
+ * Jetons de design. Palette inspirée des IHM ISA-101 :
+ * fond neutre, une seule couleur d'accent pour l'interaction,
+ * et une couleur « signal » réservée à l'information importante.
+ */
+:root {
+  color-scheme: light;
+  --c-fond: #f2f3f4;
+  --c-surface: #ffffff;
+  --c-surface-2: #e9ebed;
+  --c-texte: #1b1f23;
+  --c-texte-2: #4b545d;
+  --c-bordure: #d2d6da;
+  --c-bordure-forte: #9aa3ab;
+  --c-accent: #1f5c99;
+  --c-accent-fond: #e3edf7;
+  --c-sur-accent: #ffffff;
+  --c-signal: #9a5212;
+  --c-signal-fond: #f8ecdf;
+  --c-grille: rgb(27 31 35 / 0.045);
+
+  --f-texte: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-tech: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --t-xs: 0.8125rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.125rem;
+  --t-xl: clamp(1.35rem, 1.1rem + 1vw, 1.6rem);
+  --t-2xl: clamp(1.75rem, 1.3rem + 2vw, 2.4rem);
+  --t-3xl: clamp(2.2rem, 1.5rem + 3.4vw, 3.6rem);
+
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4.5rem;
+
+  --largeur: 72rem;
+  --largeur-texte: 44rem;
+  --rayon: 2px;
+  --ombre: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
+}
+
+/* Mode sombre : suit le système si l'utilisateur n'a pas choisi */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --c-fond: #15181b;
+    --c-surface: #1e2226;
+    --c-surface-2: #262b30;
+    --c-texte: #e4e7ea;
+    --c-texte-2: #a1aab3;
+    --c-bordure: #353b41;
+    --c-bordure-forte: #5d666f;
+    --c-accent: #7db0e0;
+    --c-accent-fond: #1d2c3b;
+    --c-sur-accent: #0f1215;
+    --c-signal: #e3a15a;
+    --c-signal-fond: #33261a;
+    --c-grille: rgb(228 231 234 / 0.035);
+    --ombre: none;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-fond: #15181b;
+  --c-surface: #1e2226;
+  --c-surface-2: #262b30;
+  --c-texte: #e4e7ea;
+  --c-texte-2: #a1aab3;
+  --c-bordure: #353b41;
+  --c-bordure-forte: #5d666f;
+  --c-accent: #7db0e0;
+  --c-accent-fond: #1d2c3b;
+  --c-sur-accent: #0f1215;
+  --c-signal: #e3a15a;
+  --c-signal-fond: #33261a;
+  --c-grille: rgb(228 231 234 / 0.035);
+  --ombre: none;
+}

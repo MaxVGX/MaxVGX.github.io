@@ -1,0 +1,41 @@
+---
+/**
+ * Vidéo YouTube « au clic » : rien n'est chargé depuis YouTube tant que
+ * le visiteur n'a pas cliqué (performance + vie privée).
+ */
+import Icone from './Icone.astro';
+import { useTranslations, type Lang } from '../i18n/utils';
+interface Props { id: string; titre: string }
+const { id, titre } = Astro.props;
+const t = useTranslations((Astro.currentLocale ?? 'fr') as Lang);
+const url = `https://www.youtube.com/watch?v=${id}`;
+---
+<div class="video" data-video-youtube data-id={id} data-titre={titre}>
+  <a class="video__lanceur" href={url} target="_blank" rel="noopener">
+    <span class="video__bouton"><Icone nom="lecture" taille={28} /></span>
+    <span>{t('projet.video_charger')}</span>
+  </a>
+</div>
+<p class="video__note">{t('projet.video_note')}</p>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video-youtube]').forEach((el) => {
+    el.querySelector('a')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${el.dataset.id}?autoplay=1`;
+      iframe.title = el.dataset.titre ?? 'Vidéo';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      el.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+<style>
+  .video { aspect-ratio: 16 / 9; border: 1px solid var(--c-bordure); border-radius: var(--rayon); overflow: hidden; background: var(--c-surface-2); }
+  .video :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .video__lanceur { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-3); width: 100%; height: 100%; font-family: var(--f-tech); font-size: var(--t-sm); color: var(--c-texte); text-decoration: none; }
+  .video__bouton { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--c-accent); color: var(--c-sur-accent); }
+  .video__lanceur:hover .video__bouton { transform: scale(1.05); }
+  .video__note { margin-top: var(--e-2); font-size: var(--t-xs); color: var(--c-texte-2); }
+</style>

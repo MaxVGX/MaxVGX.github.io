@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TitreSection from '../components/TitreSection.astro';
+import { getPage, getProjets, normTech } from '../lib/content';
+import { localePath, useTranslations, type Lang } from '../i18n/utils';
+
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+const [page, projets] = await Promise.all([getPage('competences', lang), getProjets(lang)]);
+
+/** Projets dont la liste de technologies contient l'une des technologies de la compétence. */
+const preuves = (technos: string[]) => {
+  const cles = new Set((technos.length ? technos : []).map(normTech));
+  return projets.filter((p) => p.data.technologies.some((x) => cles.has(normTech(x))));
+};
+---
+<BaseLayout titre={page.titre} description={page.intro}>
+  <div class="entete-page">
+    <div class="conteneur">
+      <h1>{page.titre}</h1>
+      <p>{page.intro}</p>
+    </div>
+  </div>
+  <div class="conteneur section domaines">
+    {page.domaines.map((d, i) => (
+      <section class="domaine" aria-labelledby={`domaine-${i}`}>
+        <div class="domaine__entete">
+          <TitreSection numero={i + 1} id={`domaine-${i}`}>{d.nom}</TitreSection>
+          {d.description && <p>{d.description}</p>}
+        </div>
+        <ul class="competences">
+          {d.competences.map((c) => {
+            const liste = preuves(c.technologies.length ? c.technologies : [c.nom]);
+            return (
+              <li class="competence">
+                <h3>{c.nom}</h3>
+                {c.detail && <p class="competence__detail">{c.detail}</p>}
+                {liste.length > 0 && (
+                  <div class="preuves">
+                    <p class="etiquette">{t('competences.prouvee_par')}</p>
+                    <ul>
+                      {liste.map((p) => <li><a href={localePath(`/projets/${p.slug}/`, lang)}>{p.data.titre}</a></li>)}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+<style>
+  .domaines { display: grid; gap: var(--e-7); }
+  .domaine { display: grid; gap: var(--e-4); }
+  @media (min-width: 60rem) { .domaine { grid-template-columns: 18rem 1fr; gap: var(--e-6); } }
+  .domaine__entete p { color: var(--c-texte-2); margin: 0; }
+  .competences { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); list-style: none; padding: 0; margin: 0; }
+  .competence { margin: 0; padding: var(--e-4); background: var(--c-surface); border: 1px solid var(--c-bordure); border-left: 3px solid var(--c-accent); border-radius: var(--rayon); }
+  .competence h3 { font-size: var(--t-md); margin-bottom: var(--e-2); }
+  .competence__detail { font-size: var(--t-sm); color: var(--c-texte-2); margin-bottom: var(--e-3); }
+  .preuves { padding-top: var(--e-3); border-top: 1px dashed var(--c-bordure); }
+  .preuves .etiquette { margin-bottom: var(--e-1); }
+  .preuves ul { list-style: none; padding: 0; margin: 0; }
+  .preuves li { margin: 0; }
+  .preuves a { display: inline-block; padding-block: var(--e-1); font-size: var(--t-sm); }
+</style>

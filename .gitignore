@@ -1,0 +1,15 @@
+# build
+dist/
+.astro/
+# dépendances
+node_modules/
+# environnement / secrets (ne jamais versionner de jeton)
+.env
+.env.*
+*.pem
+# divers
+.DS_Store
+Thumbs.db
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json

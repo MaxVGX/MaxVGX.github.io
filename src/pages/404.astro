@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath, useTranslations, type Lang } from '../i18n/utils';
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+---
+<BaseLayout titre={t('404.titre')}>
+  <div class="conteneur section erreur">
+    <p class="etiquette">Erreur 404</p>
+    <h1>{t('404.titre')}</h1>
+    <p>{t('404.texte')}</p>
+    <a class="bouton bouton--plein" href={localePath('/', lang)}>{t('404.retour')}</a>
+  </div>
+</BaseLayout>
+<style>.erreur { min-height: 50vh; }</style>

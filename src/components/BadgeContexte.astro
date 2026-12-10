@@ -1,0 +1,23 @@
+---
+import Icone from './Icone.astro';
+interface Props { contexte: 'Entreprise' | 'IUT' | 'Perso' }
+const { contexte } = Astro.props;
+const icone = { Entreprise: 'entreprise', IUT: 'iut', Perso: 'perso' } as const;
+---
+<span class="badge-contexte">
+  <Icone nom={icone[contexte]} taille={16} />
+  {contexte}
+</span>
+<style>
+  .badge-contexte {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--f-tech);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-texte-2);
+  }
+</style>

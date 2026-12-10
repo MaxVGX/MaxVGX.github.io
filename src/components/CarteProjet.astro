@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import BadgeContexte from './BadgeContexte.astro';
+import type { Projet } from '../lib/content';
+import { formatDate, normTech } from '../lib/content';
+import { localePath, useTranslations, type Lang } from '../i18n/utils';
+
+interface Props { projet: Projet; niveau?: 'h2' | 'h3'; prioritaire?: boolean }
+const { projet, niveau = 'h3', prioritaire = false } = Astro.props;
+const { data, slug, lang } = projet;
+const t = useTranslations(lang as Lang);
+const Titre = niveau;
+const href = localePath(`/projets/${slug}/`, lang as Lang);
+---
+<article
+  class="carte"
+  data-carte-projet
+  data-contexte={data.contexte}
+  data-technos={data.technologies.map(normTech).join('|')}
+>
+  <div class="carte__image">
+    <Image
+      src={data.couverture}
+      alt={data.couverture_alt}
+      widths={[400, 640, 800]}
+      sizes="(min-width: 72rem) 22rem, (min-width: 40rem) 45vw, 100vw"
+      loading={prioritaire ? 'eager' : 'lazy'}
+      fetchpriority={prioritaire ? 'high' : undefined}
+    />
+  </div>
+  <div class="carte__corps">
+    <div class="carte__meta">
+      <BadgeContexte contexte={data.contexte} />
+      <time datetime={data.date.toISOString()}>{formatDate(data.date, lang as Lang)}</time>
+    </div>
+    <Titre class="carte__titre"><a href={href}>{data.titre}</a></Titre>
+    <p class="carte__resume">{data.resume}</p>
+    <ul class="technos" aria-label={t('projet.technologies')}>
+      {data.technologies.map((tech) => <li><span class="techno">{tech}</span></li>)}
+    </ul>
+  </div>
+</article>
+<style>
+  .carte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--c-surface);
+    border: 1px solid var(--c-bordure);
+    border-radius: var(--rayon);
+    box-shadow: var(--ombre);
+    transition: border-color 0.15s;
+  }
+  .carte:hover, .carte:focus-within { border-color: var(--c-accent); }
+  .carte__image { aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--c-bordure); background: var(--c-surface-2); }
+  .carte__image :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .carte__corps { display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-4) var(--e-4) var(--e-5); flex: 1; }
+  .carte__meta { display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); font-family: var(--f-tech); font-size: var(--t-xs); color: var(--c-texte-2); }
+  .carte__titre { font-size: var(--t-lg); margin: 0; }
+  .carte__titre a { color: var(--c-texte); text-decoration: none; }
+  /* Toute la carte est cliquable, le lien reste unique pour les lecteurs d'écran */
+  .carte__titre a::after { content: ''; position: absolute; inset: 0; }
+  .carte__titre a:focus-visible { outline: none; }
+  .carte:has(.carte__titre a:focus-visible) { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+  .carte__resume { margin: 0; color: var(--c-texte-2); font-size: var(--t-sm); flex: 1; }
+</style>

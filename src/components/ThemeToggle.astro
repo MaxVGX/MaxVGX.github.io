@@ -1,0 +1,42 @@
+---
+import Icone from './Icone.astro';
+import { useTranslations, type Lang } from '../i18n/utils';
+const t = useTranslations(Astro.currentLocale as Lang);
+---
+<button type="button" class="bascule-theme" data-bascule-theme aria-label={t('theme.basculer')} title={t('theme.basculer')}>
+  <span class="si-clair"><Icone nom="lune" /></span>
+  <span class="si-sombre"><Icone nom="soleil" /></span>
+</button>
+<script>
+  // Bascule clair / sombre, mémorisée dans le navigateur.
+  const bouton = document.querySelector<HTMLButtonElement>('[data-bascule-theme]');
+  bouton?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const actuel =
+      root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const suivant = actuel === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = suivant;
+    try { localStorage.setItem('theme', suivant); } catch {}
+  });
+</script>
+<style>
+  .bascule-theme {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--c-bordure);
+    border-radius: var(--rayon);
+    background: var(--c-surface);
+    color: var(--c-texte);
+    cursor: pointer;
+  }
+  .bascule-theme:hover { border-color: var(--c-accent); color: var(--c-accent); }
+  .si-sombre { display: none; }
+  :global(:root[data-theme='dark']) .si-sombre { display: block; }
+  :global(:root[data-theme='dark']) .si-clair { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .si-sombre { display: block; }
+    :global(:root:not([data-theme='light'])) .si-clair { display: none; }
+  }
+</style>

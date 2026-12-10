@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icone from '../components/Icone.astro';
+import { getPage } from '../lib/content';
+import { useTranslations, type Lang } from '../i18n/utils';
+
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+const [site, page] = await Promise.all([getPage('site', lang), getPage('contact', lang)]);
+---
+<BaseLayout titre={page.titre} description={page.intro}>
+  <div class="entete-page">
+    <div class="conteneur">
+      <h1>{page.titre}</h1>
+      <p>{page.intro}</p>
+    </div>
+  </div>
+  <div class="conteneur section">
+    {page.disponibilite && <p class="dispo"><span class="dispo__voyant" aria-hidden="true"></span>{page.disponibilite}</p>}
+    <ul class="canaux">
+      <li class="canal">
+        <span class="etiquette">{t('contact.email')}</span>
+        <a class="canal__lien" href={`mailto:${site.email}`}><Icone nom="email" taille={22} /> {site.email}</a>
+        <button type="button" class="bouton bouton--contour canal__copier" data-copier={site.email} data-ok={t('contact.copie')} hidden>{t('contact.copier')}</button>
+      </li>
+      <li class="canal">
+        <span class="etiquette">{t('contact.linkedin')}</span>
+        <a class="canal__lien" href={site.linkedin} target="_blank" rel="me noopener"><Icone nom="linkedin" taille={22} /> {site.nom}</a>
+      </li>
+      <li class="canal">
+        <span class="etiquette">{t('contact.cv')}</span>
+        <a class="canal__lien" href={site.cv} download><Icone nom="telecharger" taille={22} /> {t('pied.cv')} – {site.nom}</a>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copier]').forEach((b) => {
+    if (!navigator.clipboard) return;
+    b.hidden = false;
+    const texte = b.textContent;
+    b.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(b.dataset.copier ?? '');
+      b.textContent = b.dataset.ok ?? texte;
+      setTimeout(() => (b.textContent = texte), 2000);
+    });
+  });
+</script>
+<style>
+  .dispo { display: inline-flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-4); margin-bottom: var(--e-6); background: var(--c-signal-fond); border-left: 3px solid var(--c-signal); font-weight: 600; }
+  .dispo__voyant { width: 0.6rem; height: 0.6rem; flex: none; border-radius: 50%; background: var(--c-signal); }
+  .canaux { display: grid; gap: var(--e-4); list-style: none; padding: 0; margin: 0; max-width: 40rem; }
+  .canal { margin: 0; display: grid; gap: var(--e-2); padding: var(--e-4) var(--e-5); background: var(--c-surface); border: 1px solid var(--c-bordure); border-radius: var(--rayon); }
+  .canal__lien { display: inline-flex; align-items: center; gap: var(--e-3); min-height: 2.75rem; font-size: var(--t-lg); font-weight: 600; overflow-wrap: anywhere; }
+  .canal__copier { justify-self: start; min-height: 2.5rem; padding-inline: var(--e-4); }
+  .canal__copier[hidden] { display: none; }
+</style>

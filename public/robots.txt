@@ -1,0 +1,6 @@
+# /admin n'est pas bloqué ici volontairement : la page porte une balise
+# « noindex », que les moteurs doivent pouvoir lire pour ne pas l'indexer.
+User-agent: *
+Allow: /
+
+Sitemap: https://maxvgx.github.io/sitemap-index.xml

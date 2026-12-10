@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CarteProjet from '../components/CarteProjet.astro';
+import TitreSection from '../components/TitreSection.astro';
+import Icone from '../components/Icone.astro';
+import { getPage, getProjets } from '../lib/content';
+import { localePath, useTranslations, type Lang } from '../i18n/utils';
+
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+const [site, accueil, competences, projets] = await Promise.all([
+  getPage('site', lang),
+  getPage('accueil', lang),
+  getPage('competences', lang),
+  getProjets(lang),
+]);
+// 3 projets mis en avant (complété par les plus récents si besoin)
+const enAvant = [...projets.filter((p) => p.data.mis_en_avant), ...projets.filter((p) => !p.data.mis_en_avant)].slice(0, 3);
+---
+<BaseLayout>
+  <section class="hero conteneur" aria-labelledby="titre-hero">
+    <p class="etiquette hero__surtitre">{accueil.surtitre}</p>
+    <h1 id="titre-hero">{site.nom}</h1>
+    <p class="hero__titre">{site.titre_court}</p>
+    <p class="hero__accroche">{accueil.accroche}</p>
+    <div class="boutons">
+      <a class="bouton bouton--plein" href={localePath('/projets/', lang)}>{accueil.bouton_projets} <Icone nom="fleche" /></a>
+      <a class="bouton bouton--contour" href={site.cv} download><Icone nom="telecharger" /> {accueil.bouton_cv}</a>
+      <a class="bouton bouton--contour" href={site.linkedin} target="_blank" rel="me noopener"><Icone nom="linkedin" /> {accueil.bouton_linkedin}</a>
+    </div>
+  </section>
+
+  <section class="conteneur presentation" aria-label="Présentation">
+    <p class="prose presentation__texte">{accueil.presentation}</p>
+    {accueil.reperes.length > 0 && (
+      <dl class="reperes">
+        {accueil.reperes.map((r) => (
+          <div class="reperes__item">
+            <dt class="etiquette">{r.label}</dt>
+            <dd>{r.valeur}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-projets">
+    <div class="entete-section">
+      <TitreSection numero={1} id="titre-projets">{accueil.titre_projets}</TitreSection>
+      {accueil.intro_projets && <p class="prose intro">{accueil.intro_projets}</p>}
+    </div>
+    <ul class="grille-cartes">
+      {enAvant.map((p, i) => <li><CarteProjet projet={p} prioritaire={i === 0} /></li>)}
+    </ul>
+    <p class="voir-plus"><a href={localePath('/projets/', lang)}>{t('projets.voir_tous')} <Icone nom="fleche" taille={16} /></a></p>
+  </section>
+
+  <section class="section conteneur domaines-section" aria-labelledby="titre-domaines">
+    <div class="entete-section">
+      <TitreSection numero={2} id="titre-domaines">{accueil.titre_competences}</TitreSection>
+      {accueil.intro_competences && <p class="prose intro">{accueil.intro_competences}</p>}
+    </div>
+    <ul class="domaines">
+      {competences.domaines.map((d) => (
+        <li>
+          <h3>{d.nom}</h3>
+          <ul class="technos">
+            {d.competences.map((c) => <li><span class="techno">{c.nom}</span></li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    <p class="voir-plus"><a href={localePath('/competences/', lang)}>{t('nav.competences')} <Icone nom="fleche" taille={16} /></a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: var(--e-7) var(--e-6); }
+  @media (min-width: 48rem) { .hero { padding-block: var(--e-8) var(--e-7); } }
+  .hero__surtitre { margin-bottom: var(--e-3); }
+  .hero h1 { margin-bottom: var(--e-2); }
+  .hero__titre { font-family: var(--f-tech); font-size: var(--t-lg); color: var(--c-accent); margin-bottom: var(--e-5); }
+  .hero__accroche { font-size: var(--t-xl); line-height: 1.4; max-width: 38rem; margin-bottom: var(--e-6); }
+  .presentation { display: grid; gap: var(--e-5); padding-block: var(--e-5); border-block: 1px solid var(--c-bordure); }
+  @media (min-width: 60rem) { .presentation { grid-template-columns: 3fr 2fr; gap: var(--e-7); align-items: start; } }
+  .presentation__texte { margin: 0; }
+  .reperes { display: grid; gap: var(--e-3); margin: 0; }
+  .reperes__item { padding-left: var(--e-3); border-left: 3px solid var(--c-accent); }
+  .reperes dd { margin: 0; font-weight: 600; }
+  .entete-section { margin-bottom: var(--e-5); }
+  .intro { color: var(--c-texte-2); margin: 0; }
+  .voir-plus { margin: var(--e-5) 0 0; font-family: var(--f-tech); font-size: var(--t-sm); font-weight: 600; }
+  .voir-plus a { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 2.75rem; }
+  .domaines-section { padding-top: 0; }
+  .domaines { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); list-style: none; padding: 0; margin: 0; }
+  .domaines > li { margin: 0; padding: var(--e-4); background: var(--c-surface); border: 1px solid var(--c-bordure); border-top: 3px solid var(--c-bordure-forte); border-radius: var(--rayon); }
+  .domaines h3 { font-size: var(--t-md); margin-bottom: var(--e-3); }
+</style>

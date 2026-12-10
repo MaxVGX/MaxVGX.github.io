@@ -1,0 +1,24 @@
+surtitre: Étudiant BUT GEII · Alternant en automatisme
+accroche: >-
+  J'automatise des lignes de production industrielles, de l'automate au poste de supervision.
+presentation: >-
+  Je suis en 3e année de BUT GEII, parcours Automatisme et Informatique Industrielle, à l'IUT de
+  Tours. En alternance chez Syntact Automation, je travaille sur des projets d'automatisme pour des
+  lignes de production de ciment et de poudres. Je prépare mon entrée en école d'ingénieur en
+  apprentissage pour la rentrée 2027.
+reperes:
+  - label: Formation
+    valeur: BUT GEII · AII · IUT de Tours
+  - label: Alternance
+    valeur: Syntact Automation
+  - label: Objectif
+    valeur: École d'ingénieur en apprentissage · 2027
+bouton_projets: Voir mes projets
+bouton_cv: Télécharger mon CV
+bouton_linkedin: LinkedIn
+titre_projets: Projets mis en avant
+intro_projets: >-
+  Une sélection de projets présentés avec la même structure : contexte, objectif, démarche,
+  réalisation, résultats et ce que j'en retiens.
+titre_competences: Domaines de compétences
+intro_competences: Les outils et technologies que j'utilise sur des projets concrets.

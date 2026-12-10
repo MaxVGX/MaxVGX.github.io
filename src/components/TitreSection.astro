@@ -1,0 +1,14 @@
+---
+/** Titre de section numéroté, façon repère technique : « 01 / Contexte » */
+interface Props { numero?: number; niveau?: 'h2' | 'h3'; id?: string }
+const { numero, niveau = 'h2', id } = Astro.props;
+const Tag = niveau;
+---
+<Tag class="titre-section" id={id}>
+  {numero !== undefined && <span class="titre-section__num" aria-hidden="true">{String(numero).padStart(2, '0')} /</span>}
+  <slot />
+</Tag>
+<style>
+  .titre-section { display: flex; align-items: baseline; gap: var(--e-3); font-size: var(--t-xl); }
+  .titre-section__num { font-size: var(--t-sm); font-weight: 500; color: var(--c-accent); }
+</style>

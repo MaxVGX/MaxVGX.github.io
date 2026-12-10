@@ -1,0 +1,29 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { images: { image: ImageMetadata; alt: string; legende?: string }[] }
+const { images } = Astro.props;
+// Version agrandie (ouverte au clic) : optimisée elle aussi
+const grandes = await Promise.all(images.map((i) => getImage({ src: i.image, width: 1600, format: 'webp' })));
+---
+<ul class="galerie">
+  {images.map((img, i) => (
+    <li>
+      <figure>
+        <a href={grandes[i].src} class="galerie__lien">
+          <Image src={img.image} alt={img.alt} widths={[480, 800]} sizes="(min-width: 48rem) 34rem, 100vw" />
+        </a>
+        {img.legende && <figcaption>{img.legende}</figcaption>}
+      </figure>
+    </li>
+  ))}
+</ul>
+<style>
+  .galerie { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); list-style: none; padding: 0; margin: 0; }
+  .galerie li { margin: 0; }
+  figure { margin: 0; }
+  .galerie__lien { display: block; border: 1px solid var(--c-bordure); border-radius: var(--rayon); overflow: hidden; background: var(--c-surface-2); }
+  .galerie__lien:hover { border-color: var(--c-accent); }
+  .galerie__lien :global(img) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  figcaption { margin-top: var(--e-2); font-size: var(--t-sm); color: var(--c-texte-2); }
+</style>

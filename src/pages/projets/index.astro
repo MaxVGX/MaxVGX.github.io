@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CarteProjet from '../../components/CarteProjet.astro';
+import { getProjets, normTech } from '../../lib/content';
+import { CONTEXTES } from '../../content.config';
+import { useTranslations, type Lang } from '../../i18n/utils';
+
+const lang = (Astro.currentLocale ?? 'fr') as Lang;
+const t = useTranslations(lang);
+const projets = await getProjets(lang);
+const technos = [...new Map(projets.flatMap((p) => p.data.technologies).map((x) => [normTech(x), x])).entries()]
+  .sort((a, b) => a[1].localeCompare(b[1], lang));
+const contextes = CONTEXTES.filter((c) => projets.some((p) => p.data.contexte === c));
+---
+<BaseLayout titre={t('projets.titre')} description={t('projets.intro')}>
+  <div class="entete-page">
+    <div class="conteneur">
+      <h1>{t('projets.titre')}</h1>
+      <p>{t('projets.intro')}</p>
+    </div>
+  </div>
+
+  <div class="conteneur section projets">
+    <form class="filtres" data-filtres hidden aria-label="Filtres">
+      <fieldset class="filtres__groupe">
+        <legend class="etiquette">{t('projets.contexte')}</legend>
+        <div class="segments">
+          <label><input type="radio" name="contexte" value="" checked /><span>{t('projets.tous')}</span></label>
+          {contextes.map((c) => <label><input type="radio" name="contexte" value={c} /><span>{c}</span></label>)}
+        </div>
+      </fieldset>
+      <div class="filtres__groupe">
+        <label class="etiquette" for="filtre-techno">{t('projets.technologie')}</label>
+        <select id="filtre-techno" name="techno">
+          <option value="">{t('projets.toutes_technos')}</option>
+          {technos.map(([cle, nom]) => <option value={cle}>{nom}</option>)}
+        </select>
+      </div>
+    </form>
+    <p class="compteur" data-compteur aria-live="polite" data-modele={t('projets.resultats')}></p>
+
+    <ul class="grille-cartes" data-grille>
+      {projets.map((p, i) => <li><CarteProjet projet={p} niveau="h2" prioritaire={i < 2} /></li>)}
+    </ul>
+    <p class="aucun" data-aucun hidden>{t('projets.aucun')}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  // Filtrage côté client (progressif : sans JavaScript, tous les projets restent visibles).
+  const form = document.querySelector<HTMLFormElement>('[data-filtres]');
+  const cartes = [...document.querySelectorAll<HTMLElement>('[data-carte-projet]')];
+  const compteur = document.querySelector<HTMLElement>('[data-compteur]');
+  const aucun = document.querySelector<HTMLElement>('[data-aucun]');
+
+  if (form) {
+    form.hidden = false;
+    const params = new URLSearchParams(location.search);
+    const select = form.elements.namedItem('techno') as HTMLSelectElement;
+    const ctx = params.get('contexte');
+    const techno = params.get('techno')?.toLowerCase();
+    if (ctx) form.querySelector<HTMLInputElement>(`input[name="contexte"][value="${CSS.escape(ctx)}"]`)?.click();
+    if (techno && [...select.options].some((o) => o.value === techno)) select.value = techno;
+
+    const appliquer = () => {
+      const data = new FormData(form);
+      const c = String(data.get('contexte') ?? '');
+      const te = String(data.get('techno') ?? '');
+      let n = 0;
+      for (const carte of cartes) {
+        const ok = (!c || carte.dataset.contexte === c) && (!te || carte.dataset.technos?.split('|').includes(te));
+        carte.parentElement!.hidden = !ok;
+        if (ok) n++;
+      }
+      if (aucun) aucun.hidden = n > 0;
+      if (compteur) compteur.textContent = (compteur.dataset.modele ?? '{n}').replace('{n}', String(n));
+      const url = new URL(location.href);
+      c ? url.searchParams.set('contexte', c) : url.searchParams.delete('contexte');
+      te ? url.searchParams.set('techno', te) : url.searchParams.delete('techno');
+      history.replaceState(null, '', url);
+    };
+    form.addEventListener('change', appliquer);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    appliquer();
+  }
+</script>
+
+<style>
+  .projets { padding-top: var(--e-5); }
+  .filtres { display: flex; flex-wrap: wrap; gap: var(--e-4) var(--e-6); align-items: flex-end; margin-bottom: var(--e-3); }
+  .filtres[hidden] { display: none; }
+  .filtres__groupe { display: flex; flex-direction: column; gap: var(--e-2); border: 0; padding: 0; margin: 0; min-width: 0; }
+  .filtres__groupe legend { padding: 0; margin-bottom: var(--e-2); }
+  .segments { display: flex; flex-wrap: wrap; border: 1px solid var(--c-bordure); border-radius: var(--rayon); background: var(--c-surface); }
+  .segments label { position: relative; display: flex; }
+  .segments span { flex: 1; }
+  .segments input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .segments span { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: var(--e-4); font-family: var(--f-tech); font-size: var(--t-sm); color: var(--c-texte-2); }
+  .segments label + label span { border-left: 1px solid var(--c-bordure); }
+  .segments input:checked + span { background: var(--c-accent); color: var(--c-sur-accent); font-weight: 600; }
+  .segments input:focus-visible + span { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+  select {
+    min-height: 2.75rem; min-width: 16rem; max-width: 100%; padding: 0 var(--e-3);
+    font: inherit; font-size: var(--t-sm); color: var(--c-texte); background: var(--c-surface);
+    border: 1px solid var(--c-bordure); border-radius: var(--rayon);
+  }
+  .compteur { font-family: var(--f-tech); font-size: var(--t-xs); color: var(--c-texte-2); margin-bottom: var(--e-4); min-height: 1.2em; }
+  .grille-cartes > li[hidden] { display: none; }
+  .aucun { padding: var(--e-6); text-align: center; border: 1px dashed var(--c-bordure-forte); color: var(--c-texte-2); }
+  @media (max-width: 30rem) { .filtres__groupe, .segments, select { width: 100%; } .segments label { flex: 1; } .segments span { justify-content: center; padding-inline: var(--e-2); } }
+</style>
