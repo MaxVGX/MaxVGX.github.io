@@ -18,7 +18,7 @@ export async function getProjets(lang: Lang = defaultLang): Promise<Projet[]> {
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
-type PageName = 'site' | 'accueil' | 'competences' | 'parcours' | 'contact';
+type PageName = 'site' | 'accueil' | 'contact';
 
 export async function getPage<N extends PageName>(name: N, lang: Lang = defaultLang) {
   const all = await getCollection(name);

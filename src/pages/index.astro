@@ -8,10 +8,9 @@ import { localePath, useTranslations, type Lang } from '../i18n/utils';
 
 const lang = (Astro.currentLocale ?? 'fr') as Lang;
 const t = useTranslations(lang);
-const [site, accueil, competences, projets] = await Promise.all([
+const [site, accueil, projets] = await Promise.all([
   getPage('site', lang),
   getPage('accueil', lang),
-  getPage('competences', lang),
   getProjets(lang),
 ]);
 // 3 projets mis en avant (complété par les plus récents si besoin)
@@ -46,7 +45,7 @@ const enAvant = [...projets.filter((p) => p.data.mis_en_avant), ...projets.filte
 
   <section class="section conteneur" aria-labelledby="titre-projets">
     <div class="entete-section">
-      <TitreSection numero={1} id="titre-projets">{accueil.titre_projets}</TitreSection>
+      <TitreSection id="titre-projets">{accueil.titre_projets}</TitreSection>
       {accueil.intro_projets && <p class="prose intro">{accueil.intro_projets}</p>}
     </div>
     <ul class="grille-cartes">
@@ -55,23 +54,6 @@ const enAvant = [...projets.filter((p) => p.data.mis_en_avant), ...projets.filte
     <p class="voir-plus"><a href={localePath('/projets/', lang)}>{t('projets.voir_tous')} <Icone nom="fleche" taille={16} /></a></p>
   </section>
 
-  <section class="section conteneur domaines-section" aria-labelledby="titre-domaines">
-    <div class="entete-section">
-      <TitreSection numero={2} id="titre-domaines">{accueil.titre_competences}</TitreSection>
-      {accueil.intro_competences && <p class="prose intro">{accueil.intro_competences}</p>}
-    </div>
-    <ul class="domaines">
-      {competences.domaines.map((d) => (
-        <li>
-          <h3>{d.nom}</h3>
-          <ul class="technos">
-            {d.competences.map((c) => <li><span class="techno">{c.nom}</span></li>)}
-          </ul>
-        </li>
-      ))}
-    </ul>
-    <p class="voir-plus"><a href={localePath('/competences/', lang)}>{t('nav.competences')} <Icone nom="fleche" taille={16} /></a></p>
-  </section>
 </BaseLayout>
 
 <style>
@@ -91,8 +73,4 @@ const enAvant = [...projets.filter((p) => p.data.mis_en_avant), ...projets.filte
   .intro { color: var(--c-texte-2); margin: 0; }
   .voir-plus { margin: var(--e-5) 0 0; font-family: var(--f-tech); font-size: var(--t-sm); font-weight: 600; }
   .voir-plus a { display: inline-flex; align-items: center; gap: var(--e-2); min-height: 2.75rem; }
-  .domaines-section { padding-top: 0; }
-  .domaines { display: grid; gap: var(--e-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); list-style: none; padding: 0; margin: 0; }
-  .domaines > li { margin: 0; padding: var(--e-4); background: var(--c-surface); border: 1px solid var(--c-bordure); border-top: 3px solid var(--c-bordure-forte); border-radius: var(--rayon); }
-  .domaines h3 { font-size: var(--t-md); margin-bottom: var(--e-3); }
 </style>

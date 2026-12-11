@@ -83,8 +83,6 @@ En local, l'administration est disponible sur **http://localhost:4321/admin/inde
 | **Projets**                           | Créer, modifier, supprimer des projets, avec leurs images     |
 | **Pages et réglages → Réglages généraux** | Nom, titre, email, LinkedIn, GitHub, **CV**, image de partage |
 | **Pages et réglages → Accueil**       | Accroche, présentation, repères, libellés des boutons         |
-| **Pages et réglages → Compétences**   | Domaines et compétences                                       |
-| **Pages et réglages → Parcours**      | Étapes de la frise (formation, expériences, objectif)         |
 | **Pages et réglages → Contact**       | Texte de la page contact et disponibilité                     |
 
 ---
@@ -96,7 +94,7 @@ En local, l'administration est disponible sur **http://localhost:4321/admin/inde
    - **Titre**, **Date** (sert à trier), **Contexte** (Entreprise / IUT / Perso).
    - **Technologies** : une par ligne, **toujours écrites de la même façon**
      (ex. `Siemens TIA Portal`, `Modbus TCP`). C'est ce qui alimente les filtres de la page
-     Projets et les liens de la page Compétences.
+     Projets.
    - **Résumé court** : 1 à 2 phrases, affichées sur la carte.
    - **Image de couverture** (paysage, idéalement 16:9) + son **texte alternatif**.
    - **Mis en avant** : cochez pour qu'il apparaisse sur l'accueil (3 maximum affichés).
@@ -160,7 +158,7 @@ public/admin/                  Sveltia CMS (index.html + config.yml), non index�
 public/cv/                     CV en PDF
 public/images/                 Image d'aperçu pour les partages
 src/content/projets/fr/<projet>/index.md   Un dossier par projet (texte + images)
-src/content/pages/fr/*.yml     Textes des pages (accueil, compétences, parcours, contact, réglages)
+src/content/pages/fr/*.yml     Textes des pages (accueil, contact, réglages)
 src/content.config.ts          Structure (schéma) des contenus
 src/i18n/fr.json               Libellés d'interface (menus, titres des sections…)
 src/components/, src/layouts/  Composants visuels

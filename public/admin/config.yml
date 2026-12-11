@@ -83,7 +83,7 @@ collections:
         widget: list
         hint: >-
           Une technologie par ligne. Écrivez-les toujours de la même façon (ex. « Siemens TIA Portal »)
-          pour que les filtres et la page Compétences relient bien les projets.
+          pour que les filtres de la page Projets fonctionnent bien.
       - { name: resume, label: Résumé court, widget: text, hint: '1 à 2 phrases, affichées sur la carte du projet.' }
       - { name: couverture, label: Image de couverture, widget: image, hint: 'Format paysage conseillé (16:9). Elle sera optimisée automatiquement.' }
       - { name: couverture_alt, label: Texte alternatif de la couverture, widget: string, hint: 'Décrivez l’image pour les personnes malvoyantes.' }
@@ -161,64 +161,6 @@ collections:
           - { name: bouton_linkedin, label: Bouton « LinkedIn », widget: string }
           - { name: titre_projets, label: Titre de la section projets, widget: string }
           - { name: intro_projets, label: Introduction de la section projets, widget: text, required: false }
-          - { name: titre_competences, label: Titre de la section compétences, widget: string }
-          - { name: intro_competences, label: Introduction de la section compétences, widget: text, required: false }
-
-      - name: competences
-        label: Compétences
-        file: src/content/pages/fr/competences.yml
-        fields:
-          - { name: titre, label: Titre de la page, widget: string }
-          - { name: intro, label: Introduction, widget: text }
-          - name: domaines
-            label: Domaines
-            label_singular: domaine
-            widget: list
-            summary: '{{fields.nom}}'
-            fields:
-              - { name: nom, label: Nom du domaine, widget: string }
-              - { name: description, label: Description, widget: string, required: false }
-              - name: competences
-                label: Compétences
-                label_singular: compétence
-                widget: list
-                summary: '{{fields.nom}}'
-                fields:
-                  - { name: nom, label: Compétence, widget: string }
-                  - { name: detail, label: Détail, widget: text, required: false }
-                  - name: technologies
-                    label: Technologies liées
-                    widget: list
-                    required: false
-                    hint: >-
-                      Noms de technologies tels qu'écrits dans les projets. Les projets qui les
-                      utilisent s'afficheront automatiquement sous la compétence.
-
-      - name: parcours
-        label: Parcours
-        file: src/content/pages/fr/parcours.yml
-        fields:
-          - { name: titre, label: Titre de la page, widget: string }
-          - { name: intro, label: Introduction, widget: text }
-          - name: etapes
-            label: Étapes (de la plus récente à la plus ancienne)
-            label_singular: étape
-            widget: list
-            summary: '{{fields.periode}} · {{fields.titre}}'
-            fields:
-              - name: type
-                label: Type
-                widget: select
-                options:
-                  - { label: Formation, value: formation }
-                  - { label: Expérience, value: experience }
-                  - { label: Objectif, value: objectif }
-              - { name: titre, label: Intitulé, widget: string }
-              - { name: organisation, label: Établissement ou entreprise, widget: string }
-              - { name: lieu, label: Lieu, widget: string, required: false }
-              - { name: periode, label: Période, widget: string, hint: 'Ex. « Sept. 2025 – aujourd’hui »' }
-              - { name: description, label: Description, widget: text, required: false }
-              - { name: points, label: Points clés, widget: list, required: false }
 
       - name: contact
         label: Contact

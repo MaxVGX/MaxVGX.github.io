@@ -7,8 +7,6 @@ const t = useTranslations(lang);
 const site = await getPage('site', lang);
 const liens = [
   { href: localePath('/projets/', lang), label: t('nav.projets') },
-  { href: localePath('/competences/', lang), label: t('nav.competences') },
-  { href: localePath('/parcours/', lang), label: t('nav.parcours') },
   { href: localePath('/contact/', lang), label: t('nav.contact') },
 ];
 const chemin = Astro.url.pathname.replace(/\/?$/, '/');
@@ -43,8 +41,8 @@ const chemin = Astro.url.pathname.replace(/\/?$/, '/');
   }
   .entete__barre {
     display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas: 'marque theme' 'nav nav';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'marque nav theme';
     align-items: center;
     column-gap: var(--e-4);
     padding-block: var(--e-2);
@@ -66,8 +64,16 @@ const chemin = Astro.url.pathname.replace(/\/?$/, '/');
     background: var(--c-accent);
   }
   .entete :global(.bascule-theme) { grid-area: theme; }
-  .nav { grid-area: nav; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--e-2)); }
-  .nav ul { display: flex; gap: var(--e-1); list-style: none; margin: 0; padding: 0; }
+  .nav { grid-area: nav; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .nav ul { display: flex; gap: 0; width: max-content; margin: 0 0 0 auto; padding: 0; list-style: none; }
+  @media (max-width: 22rem) {
+    .entete__barre { column-gap: var(--e-2); }
+    .nav a { padding-inline: var(--e-1); font-size: var(--t-xs); }
+    .marque { font-size: var(--t-sm); }
+    .marque__voyant { display: none; }
+    .entete :global(.bascule-theme) { width: 2.5rem; height: 2.5rem; }
+    .nav a { padding-inline: 0.2rem; }
+  }
   .nav li { margin: 0; }
   .nav a {
     display: inline-flex;
@@ -85,11 +91,6 @@ const chemin = Astro.url.pathname.replace(/\/?$/, '/');
   .nav a:hover { color: var(--c-texte); }
   .nav a[aria-current='page'] { color: var(--c-texte); border-bottom-color: var(--c-accent); }
   @media (min-width: 48rem) {
-    .entete__barre {
-      grid-template-columns: auto 1fr auto;
-      grid-template-areas: 'marque nav theme';
-    }
-    .nav { justify-self: end; margin: 0; }
     .nav ul { gap: var(--e-3); }
   }
 </style>

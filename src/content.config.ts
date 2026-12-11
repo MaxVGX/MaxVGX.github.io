@@ -66,49 +66,6 @@ const accueil = defineCollection({
     bouton_linkedin: z.string(),
     titre_projets: z.string(),
     intro_projets: z.string().optional(),
-    titre_competences: z.string(),
-    intro_competences: z.string().optional(),
-  }),
-});
-
-const competences = defineCollection({
-  loader: glob({ pattern: '*/competences.yml', base: './src/content/pages' }),
-  schema: z.object({
-    titre: z.string(),
-    intro: z.string(),
-    domaines: z.array(
-      z.object({
-        nom: z.string(),
-        description: z.string().optional(),
-        competences: z.array(
-          z.object({
-            nom: z.string(),
-            detail: z.string().optional(),
-            // Noms de technologies (tels qu'écrits dans les projets) qui prouvent cette compétence
-            technologies: z.array(z.string()).default([]),
-          }),
-        ),
-      }),
-    ),
-  }),
-});
-
-const parcours = defineCollection({
-  loader: glob({ pattern: '*/parcours.yml', base: './src/content/pages' }),
-  schema: z.object({
-    titre: z.string(),
-    intro: z.string(),
-    etapes: z.array(
-      z.object({
-        type: z.enum(['formation', 'experience', 'objectif']),
-        titre: z.string(),
-        organisation: z.string(),
-        lieu: z.string().optional(),
-        periode: z.string(),
-        description: z.string().optional(),
-        points: z.array(z.string()).default([]),
-      }),
-    ),
   }),
 });
 
@@ -121,4 +78,4 @@ const contact = defineCollection({
   }),
 });
 
-export const collections = { projets, site, accueil, competences, parcours, contact };
+export const collections = { projets, site, accueil, contact };
